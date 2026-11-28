@@ -18,12 +18,14 @@ Delegation checkpoints are **named steps** — not optional references.
 
 **Step 1: Scope check (delegation gate)**
 Before touching any file, check objective delegation triggers from `docs/delegation.md`:
+
 - First edit in this directory this session? → Explore agent (sonnet), blocking.
 - Change touches ≥3 directories? → Architecture analysis agent (opus), blocking.
 - If no trigger matches, proceed.
 
 **Step 2: Sprint Contract**
 Define "done" before writing code. For this solo project, write it inline:
+
 ```
 Done-when:
 - [ ] {specific testable criterion}
@@ -37,6 +39,7 @@ For ≤2 files: orchestrator implements directly.
 For ≥3 files: delegate to Implementation agent with spec + conventions reference.
 
 CF Workers invariants to check after every edit:
+
 - No Node.js/DOM APIs introduced
 - Dates use `toKstIso()` not `.toISOString()`
 - Any new DB queries go through `src/db/repository.ts`
@@ -77,6 +80,7 @@ State question → research/prototype → report options and tradeoffs → **do 
 ## Context Anxiety
 
 If context fills mid-task:
+
 1. Write `handoff-{feature}.md` NOW (with current state, remaining work, blockers)
 2. Reset context
 3. Resume from handoff file

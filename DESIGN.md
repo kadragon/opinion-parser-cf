@@ -452,6 +452,7 @@ Below the hero, the page cycles through a distinctive sequence of feature sectio
 The system uses a Notion-Sans typeface (Inter-based) across every UI surface — humanist-geometric character that pairs naturally with the colorful illustrations. Buttons are `{rounded.md}` (8px) rectangles, NOT pills — distinguishing Notion's sober rectangular geometry from competitors that use pills universally. Cards use `{rounded.lg}` (12px) consistently.
 
 **Key Characteristics:**
+
 - Deep navy hero band ({colors.brand-navy}) with scattered sticky-note dots + mesh wire decorative illustrations
 - **Signature purple pill** ({colors.primary}) primary CTA — Notion's recognizable "Get Notion free" button color
 - Real Notion workspace UI mockup card embedded in the hero with deep drop shadow
@@ -620,134 +621,172 @@ Notion's geometry is sober-editorial — `{rounded.md}` (8px) buttons distinguis
 ### Buttons
 
 **`button-primary`** — Signature purple rectangular primary CTA, the dominant action.
+
 - Background `{colors.primary}`, text `{colors.on-primary}`, typography `{typography.button-md}`, padding `10px 18px`, rounded `{rounded.md}`.
 - Pressed state `button-primary-pressed` deepens to `{colors.primary-pressed}`.
 - Disabled state uses `{colors.hairline}` background.
 
 **`button-dark`** — Black rectangular CTA on light backgrounds.
+
 - Background `{colors.ink-deep}`, text `{colors.on-dark}`, typography `{typography.button-md}`, padding `10px 18px`, rounded `{rounded.md}`.
 
 **`button-secondary`** — Outlined rectangular for secondary actions ("Request a demo").
+
 - Background transparent, text `{colors.ink}`, border `1px solid {colors.hairline-strong}`, typography `{typography.button-md}`, padding `10px 18px`, rounded `{rounded.md}`.
 
 **`button-on-dark`** — White button on dark hero bands.
+
 - Background `{colors.on-dark}`, text `{colors.ink}`, typography `{typography.button-md}`, padding `10px 18px`, rounded `{rounded.md}`.
 
 **`button-secondary-on-dark`** — Outlined button on dark.
+
 - Background transparent, text `{colors.on-dark}`, border `1px solid {colors.on-dark-muted}`, typography `{typography.button-md}`, padding `10px 18px`, rounded `{rounded.md}`.
 
 **`button-ghost`** — Quieter ghost button.
+
 - Background transparent, text `{colors.ink}`, typography `{typography.button-md}`, padding `8px 12px`, rounded `{rounded.sm}`.
 
 **`button-link`** — Inline blue text link (NOT primary purple).
+
 - Background transparent, text `{colors.link-blue}`, typography `{typography.body-sm-medium}`, padding `0`.
 
 ### Cards & Containers
 
 **`card-base`** — Standard content card.
+
 - Background `{colors.canvas}`, rounded `{rounded.lg}`, padding `{spacing.xl}`, border `1px solid {colors.hairline}`.
 
 **`card-feature`** — Feature card with larger padding.
+
 - Background `{colors.canvas}`, rounded `{rounded.lg}`, padding `{spacing.xxl}`, border `1px solid {colors.hairline}`.
 
 **`card-feature-yellow-bold`** — Bold yellow feature banner for high-emphasis content ("Ask your on-demand assistants").
+
 - Background `{colors.card-tint-yellow-bold}`, text `{colors.charcoal}`, rounded `{rounded.lg}`, padding `{spacing.xxl}`.
 
 **`card-feature-peach`** + **`card-feature-rose`** + **`card-feature-mint`** + **`card-feature-sky`** + **`card-feature-lavender`** + **`card-feature-yellow`** + **`card-feature-cream`** — Pastel-tinted feature cards.
+
 - Each variant uses its corresponding `card-tint-*` color as background, text `{colors.charcoal}`, rounded `{rounded.lg}`, padding `{spacing.xxl}`.
 
 **`card-agent-tile`** — Agent assistant tile.
+
 - Background `{colors.canvas}`, rounded `{rounded.lg}`, padding `{spacing.xl}`, border `1px solid {colors.hairline}`.
 
 **`card-template`** — Template thumbnail card.
+
 - Background `{colors.canvas}`, rounded `{rounded.lg}`, padding `{spacing.lg}`, border `1px solid {colors.hairline}`.
 
 **`card-startup-perk`** — Startup-program perk grid item.
+
 - Background `{colors.canvas}`, rounded `{rounded.lg}`, padding `{spacing.xl}`, border `1px solid {colors.hairline}`.
 
 **`pricing-card`** — Standard pricing tier card.
+
 - Background `{colors.canvas}`, rounded `{rounded.lg}`, padding `{spacing.xxl}`, border `1px solid {colors.hairline}`.
 
 **`pricing-card-featured`** — Featured pricing tier (Plus or Business — purple-bordered).
+
 - Background `{colors.surface}`, rounded `{rounded.lg}`, padding `{spacing.xxl}`, border `2px solid {colors.primary}`.
 
 ### Inputs & Forms
 
 **`text-input`** — Standard text field.
+
 - Background `{colors.canvas}`, text `{colors.ink}`, border `1px solid {colors.hairline-strong}`, rounded `{rounded.md}`, padding `{spacing.sm} {spacing.md}`, height 44px.
 
 **`text-input-focused`** — Activated state.
+
 - Border switches to `2px solid {colors.primary}` (purple).
 
 **`search-pill`** — Search bar.
+
 - Background `{colors.surface}`, text `{colors.steel}`, typography `{typography.body-md}`, rounded `{rounded.md}`, height 44px, border `1px solid {colors.hairline}`.
 
 ### Tabs
 
 **`pill-tab`** + **`pill-tab-active`** — Pill-style tab nav for top-level switching.
+
 - Inactive: text `{colors.steel}`, border `1px solid {colors.hairline}`, padding `{spacing.xs} {spacing.md}`, rounded `{rounded.full}`.
 - Active: background `{colors.ink-deep}`, text `{colors.on-dark}`.
 
 **`segmented-tab`** + **`segmented-tab-active`** — Underline-style tab navigation.
+
 - Inactive: text `{colors.steel}`, no border. Active: text `{colors.ink}`, 2px bottom border in `{colors.ink}`.
 
 ### Badges & Status
 
 **`badge-purple`** — Purple status badge (matches primary CTA).
+
 - Background `{colors.primary}`, text `{colors.on-primary}`, typography `{typography.caption-bold}`, rounded `{rounded.full}`, padding `4px 10px`.
 
 **`badge-pink`** — Pink accent badge.
+
 - Background `{colors.brand-pink}`, text `{colors.on-primary}`, typography `{typography.caption-bold}`, rounded `{rounded.full}`, padding `4px 10px`.
 
 **`badge-orange`** — Orange accent badge.
+
 - Background `{colors.brand-orange}`, text `{colors.on-primary}`, typography `{typography.caption-bold}`, rounded `{rounded.full}`, padding `4px 10px`.
 
 **`badge-tag-purple`** — Soft-purple feature tag chip.
+
 - Background `{colors.card-tint-lavender}`, text `{colors.brand-purple-800}`, typography `{typography.caption-bold}`, rounded `{rounded.sm}`, padding `2px 8px`.
 
 **`badge-tag-orange`** — Soft-orange feature tag.
+
 - Background `{colors.card-tint-peach}`, text `{colors.brand-orange-deep}`, typography `{typography.caption-bold}`, rounded `{rounded.sm}`, padding `2px 8px`.
 
 **`badge-tag-green`** — Soft-mint feature tag.
+
 - Background `{colors.card-tint-mint}`, text `{colors.brand-green}`, typography `{typography.caption-bold}`, rounded `{rounded.sm}`, padding `2px 8px`.
 
 **`badge-popular`** — "Most Popular" tier indicator.
+
 - Background `{colors.primary}`, text `{colors.on-primary}`, typography `{typography.caption-bold}`, rounded `{rounded.full}`, padding `4px 10px`.
 
 **`promo-banner`** — Light surface promo strip ABOVE the top nav.
+
 - Background `{colors.surface}`, text `{colors.ink}`, typography `{typography.body-sm-medium}`, padding `{spacing.sm} {spacing.md}`. ("Developers: Get a first look at our new Developer Platform on May 13.")
 
 ### Tables
 
 **`comparison-table`** — Pricing feature comparison table.
+
 - Background `{colors.canvas}`, text `{colors.ink}`, typography `{typography.body-sm}`, rounded `{rounded.md}`, border `1px solid {colors.hairline}`.
 
 **`comparison-row`** — Individual feature row.
+
 - Background `{colors.canvas}`, text `{colors.ink}`, padding `{spacing.md} {spacing.lg}`, bottom border `1px solid {colors.hairline-soft}`.
 
 ### Documentation Components
 
 **`workspace-mockup-card`** — Embedded Notion workspace UI mockup on hero band ("Ramp HQ" kanban board).
+
 - Background `{colors.canvas}`, rounded `{rounded.lg}`, border `1px solid {colors.hairline}`, deep shadow `rgba(15, 15, 15, 0.20) 0px 24px 48px -8px`. Carries actual Notion product UI mock.
 
 **`testimonial-card`** — Customer testimonial card.
+
 - Background `{colors.canvas}`, rounded `{rounded.lg}`, padding `{spacing.xxl}`, border `1px solid {colors.hairline}`.
 
 **`logo-wall-item`** — Customer logo wordmark cell.
+
 - Background transparent, text `{colors.steel}`, typography `{typography.body-md-medium}`, padding `{spacing.lg}`.
 
 **`faq-accordion-item`** — FAQ panel.
+
 - Background `{colors.canvas}`, rounded `{rounded.md}`, padding `{spacing.xl}`, bottom border `1px solid {colors.hairline}`.
 
 **`stat-row`** — Stats strip with bar chart visualization ("More productivity. Fewer tools.").
+
 - Background `{colors.surface}`, text `{colors.ink}`, rounded `{rounded.lg}`, padding `{spacing.section-sm}`.
 
 **`cta-banner-light`** — Light surface CTA banner.
+
 - Background `{colors.surface}`, text `{colors.ink}`, rounded `{rounded.lg}`, padding `{spacing.section}`.
 
 ### Navigation
 
 **Top Navigation (Marketing)** — Sticky white bar.
+
 - Background `{colors.canvas}`, height ~64px, bottom border `1px solid {colors.hairline}`.
 - Left: Notion "N" logo + "Product / AI / Solutions / Resources / Enterprise / Pricing / Request a demo" links.
 - Right: "Get Notion free" purple button + "Log in" link.
@@ -755,15 +794,18 @@ Notion's geometry is sober-editorial — `{rounded.md}` (8px) buttons distinguis
 ### Signature Components
 
 **`hero-band-dark`** — Deep navy hero band with embedded workspace mockup and decorative dots/wires.
+
 - Background `{colors.brand-navy}`, text `{colors.on-dark}`, padding `{spacing.hero}`.
 - Layout: centered headline `{typography.hero-display}`, subtitle, button row (`button-primary` purple + `button-secondary-on-dark`), `workspace-mockup-card` below.
 - Atmospheric decoration: scattered colorful sticky-note dots and mesh wire illustrations around the hero content (NOT a literal pattern fill — handled per-page via SVG/illustration).
 
 **`footer-region`** — Multi-column light footer.
+
 - Background `{colors.canvas}`, padding `{spacing.section} {spacing.xxl}`, top border `1px solid {colors.hairline}`.
 - 6-column link grid (Product / Download / Resources / Notion for / Company / Legal).
 
 **`footer-link`** — Individual footer link.
+
 - Background transparent, text `{colors.steel}`, typography `{typography.body-sm}`, padding `{spacing.xxs} 0`.
 
 ## Do's and Don'ts

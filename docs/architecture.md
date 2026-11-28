@@ -75,6 +75,7 @@ cron/   → scrapers/ → base.ts
 Upper layers import lower layers. Lower layers never import upper layers.
 
 **Hard boundaries:**
+
 - `routes/` and `cron/` never call D1 directly — only through `db/repository.ts`
 - `parsers/` are pure functions — no I/O, no DB, no fetch
 - `scrapers/` only perform fetch — no DB writes
@@ -83,6 +84,7 @@ Upper layers import lower layers. Lower layers never import upper layers.
 ### CF Workers Runtime Constraint
 
 This is NOT a Node.js environment. The following do NOT exist:
+
 - `document`, `window`, `navigator` (no DOM)
 - `Buffer`, `fs`, `path`, `stream`, `crypto` (Node built-ins)
 - `require()`, `__dirname`, `__filename` (CommonJS)
