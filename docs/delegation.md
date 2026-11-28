@@ -38,6 +38,7 @@ Triggers are objective and measurable — no self-assessment required.
 **Purpose:** Map a directory or module before the orchestrator edits it.
 
 **Required context:**
+
 - Target directory path
 - `docs/architecture.md` — layer rules and dependencies
 - Question: "What does this module do, what are its dependencies, and what would break if I changed X?"
@@ -49,6 +50,7 @@ Triggers are objective and measurable — no self-assessment required.
 **Purpose:** Analyze cross-cutting changes before implementation.
 
 **Required context:**
+
 - List of directories/files to be changed
 - `docs/architecture.md`
 - `docs/conventions.md`
@@ -61,6 +63,7 @@ Triggers are objective and measurable — no self-assessment required.
 **Purpose:** Catch bugs, convention violations, and security issues after implementation.
 
 **Required context:**
+
 - List of modified files (pass file paths)
 - `docs/conventions.md`
 - `docs/architecture.md` (golden principles section)
@@ -72,6 +75,7 @@ Triggers are objective and measurable — no self-assessment required.
 **Purpose:** Grade completed feature against done-when criteria.
 
 **Required context:**
+
 - Done-when criteria from `backlog.md`
 - `docs/eval-criteria.md`
 - Modified files list

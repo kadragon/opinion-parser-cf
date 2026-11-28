@@ -18,6 +18,7 @@
 All dates in this system are KST (+09:00). This is a hard requirement — D1 stores KST, the API returns KST.
 
 **Always use:**
+
 ```ts
 import { toKstIso, parseDate } from "../scrapers/base";
 
@@ -29,6 +30,7 @@ const kst = parseDate("2026-03-14 09:00");
 ```
 
 **Never use:**
+
 ```ts
 new Date().toISOString()    // Returns UTC — wrong timezone
 new Date().toLocaleString() // Locale-dependent — unpredictable
@@ -39,11 +41,13 @@ new Date().toLocaleString() // Locale-dependent — unpredictable
 All SQL is in `src/db/repository.ts` — see Architecture docs for why.
 
 **Correct (parameterized):**
+
 ```ts
 db.prepare("SELECT * FROM articles WHERE newspaper = ?").bind(newspaper).first()
 ```
 
 **Wrong (string interpolation — never do this):**
+
 ```ts
 db.prepare(`SELECT * FROM articles WHERE newspaper = '${newspaper}'`)  // SQL injection
 ```
@@ -79,6 +83,7 @@ One logical change per commit. All checks green before committing.
 ## Adding a Newspaper
 
 Checklist for adding a new newspaper scraper/parser pair:
+
 1. Create `src/scrapers/{paper}.ts` implementing `scrape(url): Promise<string>`
 2. Create `src/parsers/{paper}.ts` implementing `parse(html: string): ScrapedArticle[]`
 3. Register in `src/scrapers/index.ts` and `src/parsers/index.ts`
