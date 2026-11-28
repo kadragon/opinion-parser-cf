@@ -18,50 +18,50 @@ No `.env` needed for local development — Wrangler uses local D1 and the bindin
 
 ## Build
 
-| Command | Purpose |
-|---------|---------|
-| `bun run build:frontend` | Build React SPA → `dist/frontend/` |
-| `bun run deploy` | Build frontend + deploy Workers to Cloudflare |
+| Command                  | Purpose                                       |
+| ------------------------ | --------------------------------------------- |
+| `bun run build:frontend` | Build React SPA → `dist/frontend/`            |
+| `bun run deploy`         | Build frontend + deploy Workers to Cloudflare |
 
 ## Development
 
-| Command | Purpose |
-|---------|---------|
-| `bun run dev` | Start local Workers dev server (includes frontend) |
-| `bun run dev:frontend` | Start Vite dev server for frontend only (hot reload) |
-| `bun run predev` | Build frontend before dev (runs automatically before `dev`) |
+| Command                | Purpose                                                     |
+| ---------------------- | ----------------------------------------------------------- |
+| `bun run dev`          | Start local Workers dev server (includes frontend)          |
+| `bun run dev:frontend` | Start Vite dev server for frontend only (hot reload)        |
+| `bun run predev`       | Build frontend before dev (runs automatically before `dev`) |
 
 Local dev server runs at `http://localhost:8787`.
 
 ## Test
 
-| Command | Purpose |
-|---------|---------|
-| `bun run test` | Run full test suite (Vitest, CF Workers pool) |
-| `bun run test:watch` | Watch mode |
-| `bun test test/scrapers/hani.test.ts` | Run a single test file |
+| Command                               | Purpose                                       |
+| ------------------------------------- | --------------------------------------------- |
+| `bun run test`                        | Run full test suite (Vitest, CF Workers pool) |
+| `bun run test:watch`                  | Watch mode                                    |
+| `bun test test/scrapers/hani.test.ts` | Run a single test file                        |
 
 Tests run in `@cloudflare/vitest-pool-workers` — same V8 isolate as production. No Node.js environment differences.
 
 ## Lint & Type Check
 
-| Command | Purpose |
-|---------|---------|
-| `bun run lint` | Biome lint check |
-| `bun run lint:fix` | Biome lint with auto-fix |
-| `bun run format` | Biome format |
-| `bun run typecheck` | TypeScript type check (Workers) |
+| Command                      | Purpose                          |
+| ---------------------------- | -------------------------------- |
+| `bun run lint`               | Biome lint check                 |
+| `bun run lint:fix`           | Biome lint with auto-fix         |
+| `bun run format`             | Biome format                     |
+| `bun run typecheck`          | TypeScript type check (Workers)  |
 | `bun run typecheck:frontend` | TypeScript type check (frontend) |
 
 Pre-commit hook (lefthook) runs `biome check --write` and `tsc --noEmit` automatically.
 
 ## Database (D1)
 
-| Command | Purpose |
-|---------|---------|
-| `bun run wrangler d1 migrations apply opinion-parser-db --local` | Apply migrations locally |
-| `bun run wrangler d1 migrations apply opinion-parser-db` | Apply migrations to production |
-| `bun run wrangler d1 execute opinion-parser-db --local --command="SELECT * FROM articles LIMIT 5"` | Run query locally |
+| Command                                                                                            | Purpose                        |
+| -------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `bun run wrangler d1 migrations apply opinion-parser-db --local`                                   | Apply migrations locally       |
+| `bun run wrangler d1 migrations apply opinion-parser-db`                                           | Apply migrations to production |
+| `bun run wrangler d1 execute opinion-parser-db --local --command="SELECT * FROM articles LIMIT 5"` | Run query locally              |
 
 Migration files live in `migrations/`. Never edit existing migration files — add new ones.
 
@@ -104,10 +104,10 @@ Production cron runs hourly: `0 * * * *` (configured in `wrangler.toml`).
 
 ## Environment Variables (CF Bindings)
 
-| Binding | Required | Description |
-|---------|----------|-------------|
-| `DB` | Yes | D1 database — configured in `wrangler.toml` |
-| `SCRAPE_KEY` | No | API key to protect the `/api/scrape` endpoint |
-| `ALLOWED_ORIGIN` | No | CORS allowed origin (defaults to permissive if unset) |
+| Binding          | Required | Description                                           |
+| ---------------- | -------- | ----------------------------------------------------- |
+| `DB`             | Yes      | D1 database — configured in `wrangler.toml`           |
+| `SCRAPE_KEY`     | No       | API key to protect the `/api/scrape` endpoint         |
+| `ALLOWED_ORIGIN` | No       | CORS allowed origin (defaults to permissive if unset) |
 
 Bindings are set in Cloudflare Dashboard → Workers → Settings → Variables. Never commit secrets to `wrangler.toml`.

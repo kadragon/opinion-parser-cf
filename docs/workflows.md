@@ -87,11 +87,11 @@ Prefer context reset over compaction. Write handoff at the **start** of multi-se
 
 ## Permitted Side-Effects
 
-| Primary | Permitted side-effect |
-|---------|-----------------------|
-| `code` | Add `[doc]` or `[constraint]` item to `tasks.md` |
-| `code` | Update relevant `docs/` after implementation |
+| Primary | Permitted side-effect                                   |
+| ------- | ------------------------------------------------------- |
+| `code`  | Add `[doc]` or `[constraint]` item to `tasks.md`        |
+| `code`  | Update relevant `docs/` after implementation            |
 | `draft` | Add `backlog.md` item when doc reveals missing behavior |
-| `sweep` | Fix trivial `[doc]` items inline |
+| `sweep` | Fix trivial `[doc]` items inline                        |
 
 **Not permitted:** Writing production code during `draft` or `sweep`.

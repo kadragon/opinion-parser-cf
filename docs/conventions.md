@@ -2,16 +2,16 @@
 
 ## Naming
 
-| Element | Pattern | Example |
-|---------|---------|---------|
-| Files (Workers) | `camelCase.ts` | `repository.ts`, `handler.ts` |
-| Files (Frontend) | `PascalCase.tsx` for components, `camelCase.ts` for utils | `ArticleCard.tsx`, `useArticles.ts` |
-| Functions | `camelCase` | `insertArticles`, `fetchWithRetry` |
-| Types/Interfaces | `PascalCase` | `ScrapedArticle`, `GetArticlesParams` |
-| D1 tables/columns | `snake_case` | `articles`, `published_at` |
-| Env bindings (wrangler) | `SCREAMING_SNAKE_CASE` | `DB`, `SCRAPE_KEY`, `ALLOWED_ORIGIN` |
-| Migration files | `NNNN_description.sql` | `0003_add_content_column.sql` |
-| Test files | Mirror `src/` path, `.test.ts` suffix | `test/scrapers/hani.test.ts` |
+| Element                 | Pattern                                                   | Example                               |
+| ----------------------- | --------------------------------------------------------- | ------------------------------------- |
+| Files (Workers)         | `camelCase.ts`                                            | `repository.ts`, `handler.ts`         |
+| Files (Frontend)        | `PascalCase.tsx` for components, `camelCase.ts` for utils | `ArticleCard.tsx`, `useArticles.ts`   |
+| Functions               | `camelCase`                                               | `insertArticles`, `fetchWithRetry`    |
+| Types/Interfaces        | `PascalCase`                                              | `ScrapedArticle`, `GetArticlesParams` |
+| D1 tables/columns       | `snake_case`                                              | `articles`, `published_at`            |
+| Env bindings (wrangler) | `SCREAMING_SNAKE_CASE`                                    | `DB`, `SCRAPE_KEY`, `ALLOWED_ORIGIN`  |
+| Migration files         | `NNNN_description.sql`                                    | `0003_add_content_column.sql`         |
+| Test files              | Mirror `src/` path, `.test.ts` suffix                     | `test/scrapers/hani.test.ts`          |
 
 ## Date/Time (Critical)
 

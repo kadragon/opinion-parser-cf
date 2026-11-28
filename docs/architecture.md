@@ -2,17 +2,17 @@
 
 ## Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Language | TypeScript 5.7 |
-| Runtime | Cloudflare Workers (V8 isolate — no Node.js) |
-| Framework | Hono 4.x |
-| Database | Cloudflare D1 (SQLite, via `DB` binding) |
-| Frontend | React 19 + Vite 8, served as static assets from `dist/frontend/` |
-| Build | Wrangler 4 (Workers), Vite (frontend), Bun (package manager) |
-| Lint/Format | Biome 2 |
-| Test | Vitest 4 + @cloudflare/vitest-pool-workers |
-| CI | GitHub Actions + lefthook (pre-commit) |
+| Layer       | Technology                                                       |
+| ----------- | ---------------------------------------------------------------- |
+| Language    | TypeScript 5.7                                                   |
+| Runtime     | Cloudflare Workers (V8 isolate — no Node.js)                     |
+| Framework   | Hono 4.x                                                         |
+| Database    | Cloudflare D1 (SQLite, via `DB` binding)                         |
+| Frontend    | React 19 + Vite 8, served as static assets from `dist/frontend/` |
+| Build       | Wrangler 4 (Workers), Vite (frontend), Bun (package manager)     |
+| Lint/Format | Biome 2                                                          |
+| Test        | Vitest 4 + @cloudflare/vitest-pool-workers                       |
+| CI          | GitHub Actions + lefthook (pre-commit)                           |
 
 ## Source Layout
 
@@ -95,13 +95,13 @@ Violation detection: `bun run typecheck` — `@cloudflare/workers-types` will fl
 
 All D1 access is in `src/db/repository.ts`. Functions:
 
-| Function | Purpose |
-|----------|---------|
-| `insertArticles(db, articles)` | Batch insert with `INSERT OR IGNORE` |
-| `getArticles(db, params)` | Paginated article listing with optional bookmark join |
-| `toggleBookmark(db, articleId, clientToken)` | Toggle bookmark state |
-| `getBookmarks(db, clientToken)` | All bookmarks for a client |
-| `getAllArticlesForFeed(db, limit)` | RSS feed generation |
+| Function                                     | Purpose                                               |
+| -------------------------------------------- | ----------------------------------------------------- |
+| `insertArticles(db, articles)`               | Batch insert with `INSERT OR IGNORE`                  |
+| `getArticles(db, params)`                    | Paginated article listing with optional bookmark join |
+| `toggleBookmark(db, articleId, clientToken)` | Toggle bookmark state                                 |
+| `getBookmarks(db, clientToken)`              | All bookmarks for a client                            |
+| `getAllArticlesForFeed(db, limit)`           | RSS feed generation                                   |
 
 All queries use `?` bound parameters — no string interpolation.
 
