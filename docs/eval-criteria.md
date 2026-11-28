@@ -8,13 +8,13 @@ The agent that implements a feature must NOT evaluate its own work. Delegate eva
 
 Do the features work end-to-end as specified?
 
-| Score | Description |
-|-------|-------------|
-| 5 | All done-when criteria pass. Edge cases handled. |
-| 4 | All primary criteria pass. 1-2 minor edge cases unhandled. |
-| 3 | Core functionality works. Notable edge case failures. |
-| 2 | Core functionality partially works. |
-| 1 | Feature does not function. |
+| Score | Description                                                |
+| ----- | ---------------------------------------------------------- |
+| 5     | All done-when criteria pass. Edge cases handled.           |
+| 4     | All primary criteria pass. 1-2 minor edge cases unhandled. |
+| 3     | Core functionality works. Notable edge case failures.      |
+| 2     | Core functionality partially works.                        |
+| 1     | Feature does not function.                                 |
 
 **How to test:** Exercise each done-when criterion. For scrapers: parse a real or fixture HTML snapshot and verify output shape. For API: call the endpoint with expected inputs, verify response structure.
 
@@ -22,13 +22,13 @@ Do the features work end-to-end as specified?
 
 Does the code run in the CF Workers V8 isolate without Node.js/DOM dependencies?
 
-| Score | Description |
-|-------|-------------|
-| 5 | `bun run typecheck` passes. No Node APIs used. All dates KST. DB access via repository only. |
-| 4 | typecheck passes. One minor convention deviation (not a runtime error). |
-| 3 | typecheck passes. Convention deviations present but not runtime-breaking. |
-| 2 | typecheck fails OR uses a Node API that happens to exist in this runtime version. |
-| 1 | Uses Node/DOM APIs that cause runtime errors. |
+| Score | Description                                                                                  |
+| ----- | -------------------------------------------------------------------------------------------- |
+| 5     | `bun run typecheck` passes. No Node APIs used. All dates KST. DB access via repository only. |
+| 4     | typecheck passes. One minor convention deviation (not a runtime error).                      |
+| 3     | typecheck passes. Convention deviations present but not runtime-breaking.                    |
+| 2     | typecheck fails OR uses a Node API that happens to exist in this runtime version.            |
+| 1     | Uses Node/DOM APIs that cause runtime errors.                                                |
 
 **How to test:** Run `bun run typecheck`. Run the sweep checks in `docs/workflows.md` → `sweep` section.
 
@@ -36,13 +36,13 @@ Does the code run in the CF Workers V8 isolate without Node.js/DOM dependencies?
 
 Are D1 writes correct and idempotent?
 
-| Score | Description |
-|-------|-------------|
-| 5 | `INSERT OR IGNORE` prevents duplicates. Timestamps are KST. Schema matches types. |
-| 4 | Idempotent. Minor timestamp or type mismatch. |
-| 3 | Functionally correct but duplicates possible under concurrent runs. |
-| 2 | Data shape mismatch between code and schema. |
-| 1 | Data loss or corruption possible. |
+| Score | Description                                                                       |
+| ----- | --------------------------------------------------------------------------------- |
+| 5     | `INSERT OR IGNORE` prevents duplicates. Timestamps are KST. Schema matches types. |
+| 4     | Idempotent. Minor timestamp or type mismatch.                                     |
+| 3     | Functionally correct but duplicates possible under concurrent runs.               |
+| 2     | Data shape mismatch between code and schema.                                      |
+| 1     | Data loss or corruption possible.                                                 |
 
 **How to test:** For new scrapers: run insert twice with same data, verify count doesn't double. Check `published_at` values are `+09:00` format.
 
@@ -50,13 +50,13 @@ Are D1 writes correct and idempotent?
 
 Are the golden principles around input handling respected?
 
-| Score | Description |
-|-------|-------------|
-| 5 | All queries parameterized. HTML sanitization handles nested tags. No secrets in code. |
-| 4 | Queries parameterized. Minor sanitization gap not exploitable. |
-| 3 | Queries parameterized. Sanitization acceptable for current use. |
-| 2 | SQL uses string interpolation OR sanitization regression. |
-| 1 | SQL injection vulnerability introduced. |
+| Score | Description                                                                           |
+| ----- | ------------------------------------------------------------------------------------- |
+| 5     | All queries parameterized. HTML sanitization handles nested tags. No secrets in code. |
+| 4     | Queries parameterized. Minor sanitization gap not exploitable.                        |
+| 3     | Queries parameterized. Sanitization acceptable for current use.                       |
+| 2     | SQL uses string interpolation OR sanitization regression.                             |
+| 1     | SQL injection vulnerability introduced.                                               |
 
 **How to test:** Scan for template literals in SQL. Test `stripHtmlTags` with `<sc<script>ript>` input.
 

@@ -4,15 +4,15 @@ A Cloudflare Workers app (Hono + D1) that scrapes Korean newspaper opinion colum
 
 ## Docs Index (read on demand)
 
-| File | When to read |
-|------|--------------|
-| `docs/architecture.md` | Before adding modules, routes, scrapers, or changing layer boundaries |
-| `docs/conventions.md` | Before writing new code — naming, dates, queries, error handling |
-| `docs/workflows.md` | When starting any implementation cycle |
-| `docs/delegation.md` | Before delegating to sub-agents |
-| `docs/eval-criteria.md` | When evaluating completed features |
-| `docs/runbook.md` | For build, test, deploy commands and troubleshooting |
-| `DESIGN.md` | Before working on UI/UX, styles, or frontend components |
+| File                    | When to read                                                          |
+| ----------------------- | --------------------------------------------------------------------- |
+| `docs/architecture.md`  | Before adding modules, routes, scrapers, or changing layer boundaries |
+| `docs/conventions.md`   | Before writing new code — naming, dates, queries, error handling      |
+| `docs/workflows.md`     | When starting any implementation cycle                                |
+| `docs/delegation.md`    | Before delegating to sub-agents                                       |
+| `docs/eval-criteria.md` | When evaluating completed features                                    |
+| `docs/runbook.md`       | For build, test, deploy commands and troubleshooting                  |
+| `DESIGN.md`             | Before working on UI/UX, styles, or frontend components               |
 
 ## Golden Principles
 
@@ -32,12 +32,12 @@ Invariants enforced mechanically. Violations block commits.
 
 Read `docs/delegation.md` for full routing table. Summary of mandatory gates:
 
-| Trigger (objective) | Gate |
-|---------------------|------|
-| First edit in a directory this session | Explore agent (sonnet) — blocking |
-| Change touches ≥3 directories | Architecture analysis (opus) — blocking |
-| After any implementation | QA/code-reviewer (sonnet) — background |
-| Same failure persists x2 | Deep investigation (opus) — blocking |
+| Trigger (objective)                    | Gate                                    |
+| -------------------------------------- | --------------------------------------- |
+| First edit in a directory this session | Explore agent (sonnet) — blocking       |
+| Change touches ≥3 directories          | Architecture analysis (opus) — blocking |
+| After any implementation               | QA/code-reviewer (sonnet) — background  |
+| Same failure persists x2               | Deep investigation (opus) — blocking    |
 
 ## Working with Existing Code
 

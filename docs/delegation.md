@@ -6,30 +6,30 @@ Orchestrator plans, routes, and verifies. Sub-agents do the heavy lifting.
 
 Triggers are objective and measurable — no self-assessment required.
 
-| Trigger (objective) | Delegate to | Model | Context to pass |
-|---------------------|-------------|-------|-----------------|
-| First edit in a directory this session | Explore agent | sonnet | Directory path, `docs/architecture.md` |
-| Change touches ≥3 directories | Architecture analysis | opus | Changed paths, `docs/architecture.md` |
-| Adding a new newspaper (scraper + parser) | Implementation agent | sonnet | Existing scraper as reference, `docs/conventions.md` |
-| Any migration file change | Analysis agent | sonnet | Migration file, current schema |
-| After implementation (always) | Code reviewer | sonnet | Modified files list, `docs/conventions.md` |
-| Feature complete | Product evaluator | opus | Done-when criteria, `docs/eval-criteria.md` |
-| Same failure persists x2 | Deep investigation | opus | Error context, what was tried |
+| Trigger (objective)                       | Delegate to           | Model  | Context to pass                                      |
+| ----------------------------------------- | --------------------- | ------ | ---------------------------------------------------- |
+| First edit in a directory this session    | Explore agent         | sonnet | Directory path, `docs/architecture.md`               |
+| Change touches ≥3 directories             | Architecture analysis | opus   | Changed paths, `docs/architecture.md`                |
+| Adding a new newspaper (scraper + parser) | Implementation agent  | sonnet | Existing scraper as reference, `docs/conventions.md` |
+| Any migration file change                 | Analysis agent        | sonnet | Migration file, current schema                       |
+| After implementation (always)             | Code reviewer         | sonnet | Modified files list, `docs/conventions.md`           |
+| Feature complete                          | Product evaluator     | opus   | Done-when criteria, `docs/eval-criteria.md`          |
+| Same failure persists x2                  | Deep investigation    | opus   | Error context, what was tried                        |
 
 ## Background Gates (non-blocking)
 
-| Trigger | Delegate to | Model |
-|---------|-------------|-------|
-| Every commit | Code reviewer | sonnet |
-| Periodic (between features) | Sweep | haiku |
+| Trigger                     | Delegate to   | Model  |
+| --------------------------- | ------------- | ------ |
+| Every commit                | Code reviewer | sonnet |
+| Periodic (between features) | Sweep         | haiku  |
 
 ## Escalation
 
-| Trigger | Action |
-|---------|--------|
-| Same failure x2 | Pause — delegate deep investigation to opus agent |
-| Design decision with tradeoffs | Report both options to user, do not choose |
-| CF Workers API uncertainty | Check `@cloudflare/workers-types` + verify with `bun run typecheck` before proceeding |
+| Trigger                        | Action                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| Same failure x2                | Pause — delegate deep investigation to opus agent                                     |
+| Design decision with tradeoffs | Report both options to user, do not choose                                            |
+| CF Workers API uncertainty     | Check `@cloudflare/workers-types` + verify with `bun run typecheck` before proceeding |
 
 ## Context Manifests
 
