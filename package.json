@@ -1,37 +1,27 @@
 {
 	"name": "opinion-parser-cf",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"predev": "vite build --config src/frontend/vite.config.ts",
 		"dev": "wrangler dev",
-		"dev:frontend": "vite --config src/frontend/vite.config.ts",
-		"build:frontend": "vite build --config src/frontend/vite.config.ts",
-		"deploy": "bun run build:frontend && wrangler d1 migrations apply opinion-parser-db && wrangler deploy",
+		"deploy": "wrangler d1 migrations apply opinion-parser-db && wrangler deploy",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
-		"typecheck": "tsc --noEmit",
-		"typecheck:frontend": "tsc --noEmit -p tsconfig.frontend.json"
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"hono": "^5.0.0",
-		"react": "^19.3.1",
-		"react-dom": "^19.3.1"
+		"hono": "^5.0.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
 		"@cloudflare/vitest-pool-workers": "^0.23.0",
 		"@cloudflare/workers-types": "^5.20261207.1",
-		"@types/react": "^19.3.3",
-		"@types/react-dom": "^19.3.0",
-		"@vitejs/plugin-react": "^6.3.1",
 		"lefthook": "^2.3.2",
 		"typescript": "^7.0.2",
-		"vite": "^8.4.2",
 		"vitest": "^5.1.2",
 		"wrangler": "^4.172.1"
 	}

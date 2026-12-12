@@ -16,42 +16,24 @@ bun install
 
 No `.env` needed for local development — Wrangler uses local D1 and the bindings in `wrangler.toml`.
 
-## Build
-
-| Command                  | Purpose                                       |
-| ------------------------ | --------------------------------------------- |
-| `bun run build:frontend` | Build React SPA → `dist/frontend/`            |
-| `bun run deploy`         | Build frontend + deploy Workers to Cloudflare |
-
 ## Development
 
-| Command                | Purpose                                                     |
-| ---------------------- | ----------------------------------------------------------- |
-| `bun run dev`          | Start local Workers dev server (includes frontend)          |
-| `bun run dev:frontend` | Start Vite dev server for frontend only (hot reload)        |
-| `bun run predev`       | Build frontend before dev (runs automatically before `dev`) |
+Apply the local migrations below and run `bun run dev`. Open `http://localhost:8787/api/feed/all` for the combined RSS. A fresh local database returns an empty channel until articles are collected.
 
-Local dev server runs at `http://localhost:8787`.
+Use `bun run wrangler deploy --dry-run` to check the Worker bundle and its D1 binding.
 
 ## Test
 
-| Command                               | Purpose                                       |
-| ------------------------------------- | --------------------------------------------- |
-| `bun run test`                        | Run full test suite (Vitest, CF Workers pool) |
-| `bun run test:watch`                  | Watch mode                                    |
-| `bun test test/scrapers/hani.test.ts` | Run a single test file                        |
-
-Tests run in `@cloudflare/vitest-pool-workers` — same V8 isolate as production. No Node.js environment differences.
+Run `bun run test` for the Vitest suite or `bun run test test/routes/feed.test.ts` for the RSS routes. Use `bun run test:watch` during development.
 
 ## Lint & Type Check
 
-| Command                      | Purpose                          |
-| ---------------------------- | -------------------------------- |
-| `bun run lint`               | Biome lint check                 |
-| `bun run lint:fix`           | Biome lint with auto-fix         |
-| `bun run format`             | Biome format                     |
-| `bun run typecheck`          | TypeScript type check (Workers)  |
-| `bun run typecheck:frontend` | TypeScript type check (frontend) |
+| Command             | Purpose                         |
+| ------------------- | ------------------------------- |
+| `bun run lint`      | Biome lint check                |
+| `bun run lint:fix`  | Biome lint with auto-fix        |
+| `bun run format`    | Biome format                    |
+| `bun run typecheck` | TypeScript type check (Workers) |
 
 Pre-commit hook (lefthook) runs `biome check --write` and `tsc --noEmit` automatically.
 
@@ -60,7 +42,7 @@ Pre-commit hook (lefthook) runs `biome check --write` and `tsc --noEmit` automat
 | Command                                                                                            | Purpose                        |
 | -------------------------------------------------------------------------------------------------- | ------------------------------ |
 | `bun run wrangler d1 migrations apply opinion-parser-db --local`                                   | Apply migrations locally       |
-| `bun run wrangler d1 migrations apply opinion-parser-db`                                           | Apply migrations to production |
+| `bun run wrangler d1 migrations apply opinion-parser-db --remote`                                  | Apply migrations to production |
 | `bun run wrangler d1 execute opinion-parser-db --local --command="SELECT * FROM articles LIMIT 5"` | Run query locally              |
 
 Migration files live in `migrations/`. Never edit existing migration files — add new ones.
@@ -71,7 +53,7 @@ Migration files live in `migrations/`. Never edit existing migration files — a
 bun run deploy
 ```
 
-Workers Builds runs this command on pushes to `main`. It builds the frontend, runs the D1 migration command, and deploys the `rss-bridge-cf` Worker with smart placement.
+Workers Builds runs this command on pushes to `main`. It runs the local D1 migration command and deploys the `rss-bridge-cf` Worker with smart placement. The deployment does not apply remote schema changes.
 
 Before merging a Worker rename, rename the existing Worker in Cloudflare and confirm its ID and Git connection are unchanged. Match the name in `wrangler.toml` to the connected Worker. Creating a second collector would duplicate the hourly job and leave dashboard settings behind. Verify the combined feed at the new address before merging and check Workers Builds after deployment.
 
@@ -89,11 +71,6 @@ Production cron runs hourly: `0 * * * *` (configured in `wrangler.toml`).
 **Cause:** Migrations haven't been applied to the local D1.
 **Fix:** `bun run wrangler d1 migrations apply opinion-parser-db --local`
 
-### Test: "Cannot find module" for CF types
-
-**Cause:** `@cloudflare/vitest-pool-workers` requires specific vitest config.
-**Fix:** Check `vitest.config.ts` — pool must be `@cloudflare/vitest-pool-workers`.
-
 ### Scraper returns 403/blocking response
 
 **Cause:** The newspaper site is blocking the User-Agent or rate-limiting.
@@ -104,12 +81,6 @@ Production cron runs hourly: `0 * * * *` (configured in `wrangler.toml`).
 **Cause:** Biome found lint errors or formatting issues.
 **Fix:** Run `bun run lint:fix` and `bun run format`, then re-stage.
 
-## Environment Variables (CF Bindings)
+## Production checks
 
-| Binding          | Required | Description                                           |
-| ---------------- | -------- | ----------------------------------------------------- |
-| `DB`             | Yes      | D1 database — configured in `wrangler.toml`           |
-| `SCRAPE_KEY`     | No       | API key to protect the `/api/scrape` endpoint         |
-| `ALLOWED_ORIGIN` | No       | CORS allowed origin (defaults to permissive if unset) |
-
-Bindings are set in Cloudflare Dashboard → Workers → Settings → Variables. Never commit secrets to `wrangler.toml`.
+The only required binding is `DB`, configured in `wrangler.toml` for `opinion-parser-db`. The scheduled handler is the only collection entry point. Optional `ALLOWED_ORIGIN` restricts cross-origin feed access for browser readers. Check the Workers Builds result on the merged commit, then confirm that `/` redirects to `/api/feed/all` and that each feed returns RSS XML. A subscription request must never start a scrape.

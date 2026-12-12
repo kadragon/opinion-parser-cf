@@ -10,12 +10,12 @@ Cloudflare Worker가 매시 정각에 수집을 시작하고 D1에 저장합니�
 
 기존 Worker 구독자는 RSS 리더에서 주소의 `https://` 바로 뒤에 있는 `opinion-parser`만 `rss-bridge-cf`로 바꾸세요. 신문별 구독을 유지하려면 `/api/feed/khan` 같은 경로는 그대로 두세요. Gist 구독자는 위 통합 주소를 등록하세요.
 
-[신문 웹앱](https://rss-bridge-cf.kangdongouk.workers.dev/)도 새 주소로 옮겼습니다. 브라우저가 사이트 주소별로 설정을 저장하므로 이전 주소에서 사용한 북마크와 테마는 자동으로 옮겨지지 않습니다.
+신문 웹앱 운영을 종료했습니다. [기본 주소](https://rss-bridge-cf.kangdongouk.workers.dev/)로 접속하면 통합 RSS로 연결됩니다.
 
 ## 수집 사이트 추가 방법
 
 1. 공개 목록의 수집 허용 범위와 이용 조건을 확인합니다. 제목, 원문 고유 주소, 발행 시각을 확인할 수 있는 목록을 사용합니다.
 2. `src/feeds.ts`에 구독 주소의 마지막 경로와 저장할 출처명을 등록합니다. `all`은 통합 피드 전용입니다.
-3. `src/scrapers/`에 요청 횟수와 시간을 제한하는 수집기를, `src/parsers/`에 파서를 추가합니다. 발행 시각은 한국 표준시로 변환하고 원문 주소로 중복을 제거합니다.
-4. 신문은 `src/newspapers/registry.ts`에 수집기와 본문 파서를 등록합니다. RSS 전용 사이트는 다모앙처럼 `src/cron/handler.ts`에서 별도로 수집하고, `src/db/repository.ts`에서 신문 목록·북마크·기존 피드에 노출되지 않게 합니다.
+3. `src/scrapers/`에 요청 횟수와 시간을 제한하는 수집기를 추가합니다. 발행 시각은 한국 표준시로 변환하고 원문 주소로 중복을 제거합니다.
+4. 신문은 `src/scrapers/index.ts`에 등록합니다. 다른 종류의 사이트는 다모앙처럼 `src/cron/handler.ts`에서 별도로 수집하고, `src/db/repository.ts`에서 기존 신문 전용 피드에 포함되지 않도록 합니다.
 5. `test/`에 중복, 날짜, 부분 실패, XML 출력 검사를 추가합니다. `bun run typecheck`, `bun run lint`, `bun run test`를 실행하고 통합 RSS에 새 출처가 포함되는지 확인합니다.
