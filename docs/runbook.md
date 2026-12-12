@@ -71,7 +71,9 @@ Migration files live in `migrations/`. Never edit existing migration files — a
 bun run deploy
 ```
 
-Workers Builds runs this command on pushes to `main`. It builds the frontend, applies pending migrations to `opinion-parser-db`, and deploys the `rss-bridge-cf` Worker with smart placement.
+Workers Builds runs this command on pushes to `main`. It builds the frontend, runs the D1 migration command, and deploys the `rss-bridge-cf` Worker with smart placement.
+
+Before merging a Worker rename, rename the existing Worker in Cloudflare and confirm its ID and Git connection are unchanged. Match the name in `wrangler.toml` to the connected Worker. Creating a second collector would duplicate the hourly job and leave dashboard settings behind. Verify the combined feed at the new address before merging and check Workers Builds after deployment.
 
 Production cron runs hourly: `0 * * * *` (configured in `wrangler.toml`).
 

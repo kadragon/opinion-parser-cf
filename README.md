@@ -8,7 +8,7 @@
 
 Cloudflare Worker가 매시 정각에 수집을 시작하고 D1에 저장합니다. 다모앙은 게시판 JSON에서 공지와 삭제 글을 제외하고 본문을 일반 텍스트로 저장합니다. 본문이 없는 글은 한 번에 최대 12건까지, 동시에 3건씩 요청합니다. 목록을 읽지 못하면 [다모앙 공식 RSS](https://damoang.net/rss/new)에서 제목과 링크를 가져옵니다. 수집에 실패해도 저장된 글은 유지됩니다.
 
-구독 주소가 바뀌었습니다. 기존 `opinion-parser` 주소나 Gist를 구독했다면 RSS 리더에 위 통합 주소를 등록하세요.
+기존 Worker 구독자는 RSS 리더에서 주소의 `https://` 바로 뒤에 있는 `opinion-parser`만 `rss-bridge-cf`로 바꾸세요. 신문별 구독을 유지하려면 `/api/feed/khan` 같은 경로는 그대로 두세요. Gist 구독자는 위 통합 주소를 등록하세요.
 
 [신문 웹앱](https://rss-bridge-cf.kangdongouk.workers.dev/)도 새 주소로 옮겼습니다. 브라우저가 사이트 주소별로 설정을 저장하므로 이전 주소에서 사용한 북마크와 테마는 자동으로 옮겨지지 않습니다.
 
