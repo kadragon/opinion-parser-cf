@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getAllArticlesForFeed } from "../../src/db/repository";
+import { feedSources } from "../../src/feeds";
+import worker from "../../src/index";
+import { getAllScrapers } from "../../src/scrapers";
+import type { Article } from "../../src/types";
+
+vi.mock("../../src/db/repository", () => ({ getAllArticlesForFeed: vi.fn() }));
+
+const article: Article = {
+	id: 1,
+	newspaper: "다모앙 뉴스",
+	title: "A < B & C\u0001 😀",
+	summary: "]]> 'quote'",
+	published_at: "2026-12-12T01:30:00+09:00",
+	url: "https://damoang.net/new/123",
+	scraped_at: "2026-12-12T02:00:00+09:00",
+	image_url: null,
+	removed_at: null,
+};
+const db = {} as D1Database;
+function request(suffix: string) {
+	return worker.fetch(new Request(`https://example.com/api/feed${suffix}`), { DB: db });
+}
+
+describe("RSS subscriptions", () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.clearAllMocks();
+	});
+
+	it("keeps the legacy feed and covers all newspaper scrapers", async () => {
+		const { damoang, ...papers } = feedSources;
+		expect(Object.values(papers).sort()).toEqual(
+			getAllScrapers()
+				.map((s) => s.name)
+				.sort(),
+		);
+		vi.mocked(getAllArticlesForFeed).mockResolvedValue([]);
+		const response = await request("");
+		expect(await response.text()).toContain("<title>Opinion Parser</title>");
+		expect(getAllArticlesForFeed).toHaveBeenCalledWith(db, 50, undefined);
+	});
+
+	it.each([...Object.keys(feedSources), "all"])("serves %s from storage only", async (source) => {
+		const fetch = vi.fn();
+		vi.stubGlobal("fetch", fetch);
+		vi.mocked(getAllArticlesForFeed).mockResolvedValue([
+			article,
+			{ ...article, published_at: "bad" },
+		]);
+		const response = await request(`/${source}`);
+		expect(response.headers.get("content-type")).toContain("application/rss+xml");
+		const xml = await response.text();
+		expect(getAllArticlesForFeed).toHaveBeenCalledWith(db, 50, source);
+		expect(fetch).not.toHaveBeenCalled();
+		expect(xml.match(/<item>/g)).toHaveLength(1);
+		expect(xml).toContain("A &lt; B &amp; C 😀");
+		expect(xml).toContain("]]&gt; &#39;quote&#39;");
+		expect(xml).toContain("<pubDate>Fri, 11 Dec 2026 16:30:00 GMT</pubDate>");
+		expect(xml).toContain(`<guid isPermaLink="true">${article.url}</guid>`);
+	});
+
+	it("rejects unregistered sites before querying D1", async () => {
+		expect((await request("/constructor")).status).toBe(404);
+		expect(getAllArticlesForFeed).not.toHaveBeenCalled();
+	});
+});
