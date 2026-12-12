@@ -1,4 +1,4 @@
-# Opinion Parser
+# RSS Bridge CF
 
 ## RSS 구독
 
