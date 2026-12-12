@@ -1,4 +1,5 @@
-import { applyScrapeResults } from "../db/repository";
+import { applyScrapeResults, insertArticles } from "../db/repository";
+import { DamoangScraper } from "../scrapers/damoang";
 import { getAllScrapers } from "../scrapers/index";
 
 export async function handleCron(db: D1Database): Promise<{
@@ -11,7 +12,8 @@ export async function handleCron(db: D1Database): Promise<{
 	}[];
 	totalInserted: number;
 }> {
-	const scrapers = getAllScrapers();
+	const damoang = new DamoangScraper();
+	const scrapers = [...getAllScrapers(), damoang];
 	const results: {
 		newspaper: string;
 		inserted: number;
@@ -24,12 +26,17 @@ export async function handleCron(db: D1Database): Promise<{
 	const settled = await Promise.allSettled(
 		scrapers.map(async (scraper) => {
 			const articles = await scraper.scrape();
+			// A partial listing or an older fallback must never retract posts.
+			if (scraper === damoang) {
+				const inserted = await insertArticles(db, articles);
+				return { newspaper: scraper.name, inserted, removed: 0, restored: 0 };
+			}
 			const { inserted, removed, restored } = await applyScrapeResults(db, scraper.name, articles);
 			return { newspaper: scraper.name, inserted, removed, restored };
 		}),
 	);
 
-	for (const result of settled) {
+	for (const [index, result] of settled.entries()) {
 		if (result.status === "fulfilled") {
 			const { newspaper, inserted, removed, restored } = result.value;
 			totalInserted += inserted;
@@ -40,7 +47,13 @@ export async function handleCron(db: D1Database): Promise<{
 		} else {
 			const message =
 				result.reason instanceof Error ? result.reason.message : String(result.reason);
-			results.push({ newspaper: "unknown", inserted: 0, removed: 0, restored: 0, error: message });
+			results.push({
+				newspaper: scrapers[index].name,
+				inserted: 0,
+				removed: 0,
+				restored: 0,
+				error: message,
+			});
 			console.error(`[CRON] error - ${message}`);
 		}
 	}

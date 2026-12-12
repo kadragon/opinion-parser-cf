@@ -1,3 +1,4 @@
+import { feedSources } from "../feeds";
 import { toKstIso } from "../scrapers/base";
 import type { ScrapedArticle } from "../scrapers/types";
 import type { Article, ArticleWithBookmark, PaginatedResponse } from "../types";
@@ -43,8 +44,8 @@ export async function getArticles(
 ): Promise<PaginatedResponse<ArticleWithBookmark>> {
 	const { newspaper, date, q, page = 1, pageSize = 20, clientToken } = params;
 
-	const conditions: string[] = ["a.removed_at IS NULL"];
-	const bindings: (string | number)[] = [];
+	const conditions: string[] = ["a.removed_at IS NULL", "a.newspaper <> ?"];
+	const bindings: (string | number)[] = [feedSources.damoang];
 
 	if (newspaper) {
 		conditions.push("a.newspaper = ?");
@@ -144,22 +145,40 @@ export async function getBookmarks(
 			 FROM articles a
 			 INNER JOIN bookmarks b ON a.id = b.article_id
 			 WHERE b.client_token = ?
-			   AND a.removed_at IS NULL
+			   AND a.removed_at IS NULL AND a.newspaper <> ?
 			 ORDER BY b.created_at DESC`,
 		)
-		.bind(clientToken)
+		.bind(clientToken, feedSources.damoang)
 		.all<ArticleWithBookmark>();
 
 	return result.results.map((r) => ({ ...r, bookmarked: true }));
 }
 
-export async function getAllArticlesForFeed(db: D1Database, limit = 50): Promise<Article[]> {
-	const result = await db
-		.prepare("SELECT * FROM articles WHERE removed_at IS NULL ORDER BY published_at DESC LIMIT ?")
-		.bind(limit)
-		.all<Article>();
-
-	return result.results;
+export async function getAllArticlesForFeed(
+	db: D1Database,
+	limit = 50,
+	source?: keyof typeof feedSources | "all",
+): Promise<Article[]> {
+	// The original feed and web app contain newspaper opinions only.
+	const query =
+		source === "all"
+			? db
+					.prepare(
+						"SELECT * FROM articles WHERE removed_at IS NULL ORDER BY published_at DESC, id DESC LIMIT ?",
+					)
+					.bind(limit)
+			: source
+				? db
+						.prepare(
+							"SELECT * FROM articles WHERE removed_at IS NULL AND newspaper = ? ORDER BY published_at DESC, id DESC LIMIT ?",
+						)
+						.bind(feedSources[source], limit)
+				: db
+						.prepare(
+							"SELECT * FROM articles WHERE removed_at IS NULL AND newspaper <> ? ORDER BY published_at DESC LIMIT ?",
+						)
+						.bind(feedSources.damoang, limit);
+	return (await query.all<Article>()).results;
 }
 
 /**
