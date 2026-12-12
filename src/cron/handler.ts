@@ -26,7 +26,6 @@ export async function handleCron(db: D1Database): Promise<{
 	const settled = await Promise.allSettled(
 		scrapers.map(async (scraper) => {
 			const articles = await scraper.scrape();
-			// A partial listing or an older fallback must never retract posts.
 			if (scraper === damoang) {
 				const inserted = await insertArticles(db, articles);
 				return { newspaper: scraper.name, inserted, removed: 0, restored: 0 };

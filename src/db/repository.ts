@@ -159,18 +159,17 @@ export async function getAllArticlesForFeed(
 	limit = 50,
 	source?: keyof typeof feedSources | "all",
 ): Promise<Article[]> {
-	// The original feed and web app contain newspaper opinions only.
 	const query =
 		source === "all"
 			? db
 					.prepare(
-						"SELECT * FROM articles WHERE removed_at IS NULL ORDER BY published_at DESC, id DESC LIMIT ?",
+						"SELECT * FROM articles WHERE removed_at IS NULL ORDER BY julianday(published_at) DESC, id DESC LIMIT ?",
 					)
 					.bind(limit)
 			: source
 				? db
 						.prepare(
-							"SELECT * FROM articles WHERE removed_at IS NULL AND newspaper = ? ORDER BY published_at DESC, id DESC LIMIT ?",
+							"SELECT * FROM articles WHERE removed_at IS NULL AND newspaper = ? ORDER BY julianday(published_at) DESC, id DESC LIMIT ?",
 						)
 						.bind(feedSources[source], limit)
 				: db

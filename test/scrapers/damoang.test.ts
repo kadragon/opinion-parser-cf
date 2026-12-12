@@ -38,6 +38,20 @@ describe("Damoang News", () => {
 		expect(parseDamoang(bad + item, "rss")).toHaveLength(1);
 	});
 
+	it("reads each wrapped row, ignoring nested menus and thumbnail anchors", () => {
+		const thumb = '<a href="/new/123"><img src="photo.jpg"></a>';
+		const first = row
+			.replace("<li>", `<li>${thumb}`)
+			.replace("<time", "<ul><li>Menu</li></ul><time");
+		const second = row.replace("123", "456").replace("2026-12-12", "2026.12.12");
+		const posts = parseDamoang(`<article><ul>${first}${second}</ul></article>`, "html");
+		expect(posts.map((post) => post.url)).toEqual([
+			"https://damoang.net/new/123",
+			"https://damoang.net/new/456",
+		]);
+		expect(posts[0].title).toBe("News & more");
+	});
+
 	it("bounds the batch and never fetches post pages", async () => {
 		const list = Array.from({ length: 70 }, (_, i) => row.replace("123", String(i + 1))).join("");
 		const fetch = vi.fn().mockResolvedValue(new Response(list));

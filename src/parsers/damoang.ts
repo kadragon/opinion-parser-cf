@@ -14,15 +14,29 @@ function publicationDate(value: string): string | null {
 	return Number.isFinite(date.getTime()) ? toKstIso(date) : null;
 }
 
+function* listingRows(input: string, format: "html" | "rss") {
+	if (format === "rss") {
+		for (const item of input.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) yield item[1];
+		return;
+	}
+
+	const stack: string[] = [];
+	let start = 0;
+	for (const tag of input.matchAll(/<(\/?)(?:tr|li|article)\b[^>]*>/gi)) {
+		if (stack.length) stack[stack.length - 1] += input.slice(start, tag.index);
+		start = tag.index + tag[0].length;
+		if (tag[1]) {
+			const row = stack.pop();
+			if (row) yield row;
+		} else {
+			stack.push("");
+		}
+	}
+}
+
 export function parseDamoang(input: string, format: "html" | "rss"): ScrapedArticle[] {
 	const articles = new Map<string, ScrapedArticle>();
-	const rows =
-		format === "rss"
-			? input.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)
-			: input.matchAll(/<(tr|li|article)\b[^>]*>([\s\S]*?)<\/\1>/gi);
-
-	for (const match of rows) {
-		const row = match[match.length - 1];
+	for (const row of listingRows(input, format)) {
 		let link: string | undefined;
 		let title: string | undefined;
 		let date: string | undefined;
@@ -34,11 +48,15 @@ export function parseDamoang(input: string, format: "html" | "rss"): ScrapedArti
 				title = title.match(/^<!\[CDATA\[([\s\S]*)\]\]>$/)?.[1] ?? decodeEntities(title);
 			}
 		} else {
-			const anchor = row.match(
-				/<a\b[^>]*\shref=["']((?:https:\/\/damoang\.net)?\/new\/\d+[^"']*)["'][^>]*>([\s\S]*?)<\/a>/i,
+			const anchors = row.matchAll(
+				/<a\b[^>]*\shref=["']((?:https:\/\/damoang\.net)?\/new\/\d+[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi,
 			);
-			link = anchor?.[1];
-			title = anchor ? cleanText(anchor[2]) : undefined;
+			for (const anchor of anchors) {
+				title = cleanText(anchor[2]);
+				if (!title) continue;
+				link = anchor[1];
+				break;
+			}
 			date = row.match(/\b(?:datetime|title)=["'](\d{4}[-.]\d{2}[-.]\d{2}[ T][^"']+)["']/i)?.[1];
 		}
 		const id = link?.match(/^(?:https:\/\/damoang\.net)?\/new\/(\d+)\/?(?:[?#].*)?$/)?.[1];
