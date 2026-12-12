@@ -1,5 +1,5 @@
 import { feedSources } from "../feeds";
-import { cleanText, decodeEntities, stripHtmlTags, toKstIso } from "../scrapers/base";
+import { cleanText, decodeEntities, toKstIso } from "../scrapers/base";
 import type { ScrapedArticle } from "../scrapers/types";
 
 // SvelteKit sends indexed data arrays in page nodes and deferred JSON lines.
@@ -82,8 +82,7 @@ export function parseContentFromResponse(text: string): string | null {
 		if (!root || typeof root !== "object" || !("transformedPostContent" in root)) continue;
 		const html = deref(data, root.transformedPostContent);
 		if (typeof html !== "string") continue;
-		const content = cleanText(html.replace(/<(?:br\b[^>]*|\/p|\/div|\/li)>/gi, " "));
-		return stripHtmlTags(content).trim() || null;
+		return cleanText(html.replace(/<(?:br\b[^>]*|\/p|\/div|\/li)>/gi, " "));
 	}
 	return null;
 }

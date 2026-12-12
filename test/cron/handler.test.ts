@@ -8,7 +8,7 @@ vi.mock("../../src/scrapers/index", () => ({ getAllScrapers: vi.fn() }));
 vi.mock("../../src/db/repository", () => ({
 	applyScrapeResults: vi.fn().mockResolvedValue({ inserted: 2, removed: 0, restored: 0 }),
 	insertArticles: vi.fn().mockResolvedValue(1),
-	storedDamoangContent: vi.fn().mockResolvedValue(new Set()),
+	storedDamoangContent: vi.fn().mockResolvedValue(new Map()),
 }));
 
 describe("Hourly feed collection", () => {
@@ -34,7 +34,7 @@ describe("Hourly feed collection", () => {
 			articles,
 			fetchDetails: true,
 		});
-		vi.mocked(storedDamoangContent).mockResolvedValueOnce(new Set([articles[0].url]));
+		vi.mocked(storedDamoangContent).mockResolvedValueOnce(new Map([[articles[0].url, true]]));
 		const fetch = vi
 			.fn()
 			.mockResolvedValue(

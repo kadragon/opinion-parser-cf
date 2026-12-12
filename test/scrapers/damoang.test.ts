@@ -111,7 +111,7 @@ describe("Damoang News", () => {
 		});
 		vi.stubGlobal("fetch", fetch);
 		const articles = parsePostsFromResponse(list(...Array.from({ length: 20 }, (_, i) => i + 1)));
-		await new DamoangScraper().fetchContent(articles, new Set([articles[0].url]));
+		await new DamoangScraper().fetchContent(articles, new Map([[articles[0].url, true]]));
 		expect(fetch).toHaveBeenCalledTimes(12);
 		expect(peak).toBe(3);
 		expect(fetch.mock.calls[0][0]).toBe("https://damoang.net/new/2/__data.json");
@@ -121,6 +121,38 @@ describe("Damoang News", () => {
 			null,
 			"Hello & hi world",
 		]);
+	});
+
+	it("distinguishes an image-only post from an unreadable detail", () => {
+		const image = JSON.stringify({
+			data: [{ transformedPostContent: 1 }, "<img src='image.jpg'>"],
+		});
+		expect(parseContentFromResponse(image)).toBe("");
+		expect(parseContentFromResponse("{}")).toBeNull();
+	});
+
+	it("preserves escaped text after removing markup", () => {
+		const quote = JSON.stringify({
+			data: [{ transformedPostContent: 1 }, "<p>&lt;속보&gt; 뉴스</p>"],
+		});
+		expect(parseContentFromResponse(quote)).toBe("<속보> 뉴스");
+	});
+
+	it("puts new posts first and rotates retries for older failures", async () => {
+		const articles = parsePostsFromResponse(list(...Array.from({ length: 25 }, (_, i) => i + 1)));
+		const stored = new Map(articles.slice(0, 24).map((a) => [a.url, false]));
+		const fetch = vi.fn(async (_url: string) => new Response("{}"));
+		vi.stubGlobal("fetch", fetch);
+		const clock = vi.spyOn(Date, "now").mockReturnValue(0);
+		const scraper = new DamoangScraper();
+		await scraper.fetchContent(articles, stored);
+		expect(fetch.mock.calls[0][0]).toContain("/new/25/");
+		expect(fetch.mock.calls[1][0]).toContain("/new/1/");
+		stored.set(articles[24].url, true);
+		clock.mockReturnValue(3600000);
+		await scraper.fetchContent(articles, stored);
+		expect(fetch.mock.calls[12][0]).toContain("/new/13/");
+		expect(fetch).toHaveBeenCalledTimes(24);
 	});
 
 	it.each([403, 200])(
