@@ -71,7 +71,7 @@ Migration files live in `migrations/`. Never edit existing migration files — a
 bun run deploy
 ```
 
-This runs `build:frontend` then `wrangler deploy`. Deploys to the `opinion-parser` Worker with smart placement.
+Workers Builds runs this command on pushes to `main`. It builds the frontend, applies pending migrations to `opinion-parser-db`, and deploys the `rss-bridge-cf` Worker with smart placement.
 
 Production cron runs hourly: `0 * * * *` (configured in `wrangler.toml`).
 

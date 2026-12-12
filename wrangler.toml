@@ -1,4 +1,4 @@
-name = "opinion-parser"
+name = "rss-bridge-cf"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 workers_dev = true

@@ -2,13 +2,15 @@
 
 ## RSS 구독
 
-[다모앙 뉴스와 신문 오피니언 통합 RSS](https://opinion-parser.kangdongouk.workers.dev/api/feed/all)
+[다모앙 뉴스와 신문 오피니언 통합 RSS](https://rss-bridge-cf.kangdongouk.workers.dev/api/feed/all)
 
 위 주소 하나를 RSS 리더에 추가하면 다모앙 새로운 소식과 경향신문·동아일보·조선일보·중앙일보·한겨레 오피니언을 함께 받아볼 수 있습니다. 발행 시각순으로 최신 글 50건을 제공합니다.
 
 Cloudflare Worker가 매시 정각에 수집을 시작하고 D1에 저장합니다. 다모앙은 게시판 JSON에서 공지와 삭제 글을 제외하고 본문을 일반 텍스트로 저장합니다. 본문이 없는 글은 한 번에 최대 12건까지, 동시에 3건씩 요청합니다. 목록을 읽지 못하면 [다모앙 공식 RSS](https://damoang.net/rss/new)에서 제목과 링크를 가져옵니다. 수집에 실패해도 저장된 글은 유지됩니다.
 
-기존 [신문 웹앱](https://opinion-parser.kangdongouk.workers.dev/)과 신문 전용 구독 주소는 그대로 사용할 수 있습니다. 이전에 외부 파일 주소를 구독했다면 위 통합 RSS로 변경하세요.
+구독 주소가 바뀌었습니다. 기존 `opinion-parser` 주소나 Gist를 구독했다면 RSS 리더에 위 통합 주소를 등록하세요.
+
+[신문 웹앱](https://rss-bridge-cf.kangdongouk.workers.dev/)도 새 주소로 옮겼습니다. 브라우저가 사이트 주소별로 설정을 저장하므로 이전 주소에서 사용한 북마크와 테마는 자동으로 옮겨지지 않습니다.
 
 ## 수집 사이트 추가 방법
 
