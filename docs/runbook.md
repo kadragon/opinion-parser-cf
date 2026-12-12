@@ -9,8 +9,8 @@
 ## Setup
 
 ```bash
-git clone <repo>
-cd opinion-parser-cf
+git clone https://github.com/kadragon/rss-bridge-cf.git
+cd rss-bridge-cf
 bun install
 ```
 
