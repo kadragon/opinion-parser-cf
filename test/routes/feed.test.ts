@@ -29,6 +29,40 @@ describe("RSS subscriptions", () => {
 		vi.clearAllMocks();
 	});
 
+	it("redirects the old app root to the unified feed", async () => {
+		const response = await worker.fetch(new Request("https://example.com/"), { DB: db });
+		expect(response.status).toBe(302);
+		expect(response.headers.get("location")).toBe("/api/feed/all");
+		expect(getAllArticlesForFeed).not.toHaveBeenCalled();
+	});
+
+	it.each(["/", "/api/feed", "/api/feed/all"])(
+		"keeps %s readable by browser RSS readers",
+		async (path) => {
+			vi.mocked(getAllArticlesForFeed).mockResolvedValue([]);
+			const origin = "https://reader.example";
+			const request = new Request(new URL(path, "https://example.com"), {
+				headers: { Origin: origin },
+			});
+			const response = await worker.fetch(request, { DB: db });
+			expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+		},
+	);
+
+	it.each([
+		["GET", "/api/articles"],
+		["GET", "/api/article-content"],
+		["GET", "/api/bookmarks"],
+		["POST", "/api/bookmarks"],
+		["POST", "/api/scrape"],
+		["POST", "/api/feed/all"],
+	])("does not serve %s %s", async (method, path) => {
+		const request = new Request(new URL(path, "https://example.com"), { method });
+		const response = await worker.fetch(request, { DB: db });
+		expect(response.status).toBe(404);
+		expect(getAllArticlesForFeed).not.toHaveBeenCalled();
+	});
+
 	it("keeps the legacy feed and covers all newspaper scrapers", async () => {
 		const { damoang, ...papers } = feedSources;
 		expect(Object.values(papers).sort()).toEqual(

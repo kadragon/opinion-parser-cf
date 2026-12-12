@@ -7,8 +7,6 @@
 		"skipLibCheck": true,
 		"lib": ["ESNext"],
 		"types": ["@cloudflare/workers-types", "@cloudflare/vitest-pool-workers"],
-		"jsx": "react-jsx",
-		"jsxImportSource": "hono/jsx",
 		"outDir": "dist",
 		"isolatedModules": true,
 		"noEmit": true,
@@ -18,11 +16,5 @@
 		}
 	},
 	"include": ["src/**/*.ts", "test/**/*.ts"],
-	"exclude": [
-		"node_modules",
-		"dist",
-		"src/frontend/**/*.tsx",
-		"src/frontend/**/*.ts",
-		"src/frontend/vite.config.ts"
-	]
+	"exclude": ["node_modules", "dist"]
 }

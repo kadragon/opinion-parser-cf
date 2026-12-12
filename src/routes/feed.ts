@@ -12,7 +12,7 @@ function isSite(value: string): value is keyof typeof feedSources {
 app.get("/:source?", async (c) => {
 	const source = c.req.param("source");
 	if (source !== undefined && source !== "all" && !isSite(source)) {
-		return c.json({ error: "Unknown feed" }, 404);
+		return c.notFound();
 	}
 	const articles = await getAllArticlesForFeed(c.env.DB, 50, source);
 	const title =

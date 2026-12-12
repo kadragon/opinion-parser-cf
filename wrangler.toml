@@ -18,6 +18,3 @@ crons = ["0 * * * *"]
 binding = "DB"
 database_name = "opinion-parser-db"
 database_id = "50920e3e-2d3f-47b5-a118-04055e9ea8c3"
-
-[assets]
-directory = "dist/frontend"
