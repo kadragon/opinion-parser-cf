@@ -1,4 +1,4 @@
-import { applyScrapeResults, insertArticles } from "../db/repository";
+import { applyScrapeResults, insertArticles, storedDamoangContent } from "../db/repository";
 import { DamoangScraper } from "../scrapers/damoang";
 import { getAllScrapers } from "../scrapers/index";
 
@@ -25,11 +25,19 @@ export async function handleCron(db: D1Database): Promise<{
 
 	const settled = await Promise.allSettled(
 		scrapers.map(async (scraper) => {
-			const articles = await scraper.scrape();
-			if (scraper === damoang) {
+			if (scraper instanceof DamoangScraper) {
+				const { articles, fetchDetails } = await scraper.scrape();
+				if (fetchDetails) {
+					const stored = await storedDamoangContent(
+						db,
+						articles.map((item) => item.url),
+					);
+					await scraper.fetchContent(articles, stored);
+				}
 				const inserted = await insertArticles(db, articles);
 				return { newspaper: scraper.name, inserted, removed: 0, restored: 0 };
 			}
+			const articles = await scraper.scrape();
 			const { inserted, removed, restored } = await applyScrapeResults(db, scraper.name, articles);
 			return { newspaper: scraper.name, inserted, removed, restored };
 		}),

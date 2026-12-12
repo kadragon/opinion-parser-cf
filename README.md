@@ -2,22 +2,13 @@
 
 ## RSS 구독
 
-구독할 항목의 링크 주소를 복사해 RSS 리더에 추가하세요. [신문 오피니언 웹앱](https://opinion-parser.kangdongouk.workers.dev/)과 기존 신문 구독은 신문 5곳의 글만 보여 줍니다.
+[다모앙 뉴스와 신문 오피니언 통합 RSS](https://opinion-parser.kangdongouk.workers.dev/api/feed/all)
 
-| 구독 범위 | RSS 주소                                                                              |
-| --------- | ------------------------------------------------------------------------------------- |
-| 전체 통합 | [신문 5곳과 다모앙 뉴스](https://opinion-parser.kangdongouk.workers.dev/api/feed/all) |
-| 신문 통합 | [기존 오피니언 피드](https://opinion-parser.kangdongouk.workers.dev/api/feed)         |
-| 다모앙    | [뉴스 게시판](https://opinion-parser.kangdongouk.workers.dev/api/feed/damoang)        |
-| 경향신문  | [경향신문 오피니언](https://opinion-parser.kangdongouk.workers.dev/api/feed/khan)     |
-| 동아일보  | [동아일보 오피니언](https://opinion-parser.kangdongouk.workers.dev/api/feed/donga)    |
-| 조선일보  | [조선일보 오피니언](https://opinion-parser.kangdongouk.workers.dev/api/feed/chosun)   |
-| 중앙일보  | [중앙일보 오피니언](https://opinion-parser.kangdongouk.workers.dev/api/feed/joongang) |
-| 한겨레    | [한겨레 오피니언](https://opinion-parser.kangdongouk.workers.dev/api/feed/hani)       |
+위 주소 하나를 RSS 리더에 추가하면 다모앙 새로운 소식과 경향신문·동아일보·조선일보·중앙일보·한겨레 오피니언을 함께 받아볼 수 있습니다. 발행 시각순으로 최신 글 50건을 제공합니다.
 
-매시 정각에 수집을 시작합니다. 각 피드는 발행 시각이 가장 최근인 글을 최대 50건까지 제공합니다. 통합 피드에 모든 사이트의 글이 항상 포함되지는 않습니다. 한 사이트의 글만 모아 보려면 사이트별 피드를 구독하세요.
+Cloudflare Worker가 매시 정각에 수집을 시작하고 D1에 저장합니다. 다모앙은 게시판 JSON에서 공지와 삭제 글을 제외하고 본문을 일반 텍스트로 저장합니다. 본문이 없는 글은 한 번에 최대 12건까지, 동시에 3건씩 요청합니다. 목록을 읽지 못하면 [다모앙 공식 RSS](https://damoang.net/rss/new)에서 제목과 링크를 가져옵니다. 수집에 실패해도 저장된 글은 유지됩니다.
 
-[다모앙 뉴스](https://damoang.net/new) 목록을 읽지 못하면 [기존 공개 RSS](https://gist.githubusercontent.com/kadragon/5c769aa5f906f92d91dd31af8c6b8b13/raw/rss.xml)를 한 번 확인합니다. 두 곳 모두 응답하지 않으면 마지막으로 저장한 글을 계속 제공합니다. 기존 공개 RSS 구독은 그대로 유지할 수 있습니다.
+기존 [신문 웹앱](https://opinion-parser.kangdongouk.workers.dev/)과 신문 전용 구독 주소는 그대로 사용할 수 있습니다. 이전에 외부 파일 주소를 구독했다면 위 통합 RSS로 변경하세요.
 
 ## 수집 사이트 추가 방법
 
@@ -25,4 +16,4 @@
 2. `src/feeds.ts`에 구독 주소의 마지막 경로와 저장할 출처명을 등록합니다. `all`은 통합 피드 전용입니다.
 3. `src/scrapers/`에 요청 횟수와 시간을 제한하는 수집기를, `src/parsers/`에 파서를 추가합니다. 발행 시각은 한국 표준시로 변환하고 원문 주소로 중복을 제거합니다.
 4. 신문은 `src/newspapers/registry.ts`에 수집기와 본문 파서를 등록합니다. RSS 전용 사이트는 다모앙처럼 `src/cron/handler.ts`에서 별도로 수집하고, `src/db/repository.ts`에서 신문 목록·북마크·기존 피드에 노출되지 않게 합니다.
-5. `test/`에 중복, 날짜, 부분 실패, XML 출력 검사를 추가합니다. `bun run typecheck`, `bun run lint`, `bun run test`를 실행하고 위 표에 구독 링크를 추가합니다.
+5. `test/`에 중복, 날짜, 부분 실패, XML 출력 검사를 추가합니다. `bun run typecheck`, `bun run lint`, `bun run test`를 실행하고 통합 RSS에 새 출처가 포함되는지 확인합니다.
