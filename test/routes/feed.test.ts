@@ -86,6 +86,7 @@ describe("RSS subscriptions", () => {
 		const response = await request(`/${source}`);
 		expect(response.headers.get("content-type")).toContain("application/rss+xml");
 		const xml = await response.text();
+		expect(xml).toContain("<link>https://github.com/kadragon/rss-bridge-cf</link>");
 		expect(getAllArticlesForFeed).toHaveBeenCalledWith(db, 50, source);
 		expect(fetch).not.toHaveBeenCalled();
 		expect(xml.match(/<item>/g)).toHaveLength(1);

@@ -17,7 +17,7 @@ app.get("/:source?", async (c) => {
 	const articles = await getAllArticlesForFeed(c.env.DB, 50, source);
 	const title =
 		source === "all" ? "전체 뉴스와 오피니언" : source ? feedSources[source] : "Opinion Parser";
-	const xml = buildRss(articles, title, new URL(c.req.url).origin, source !== undefined);
+	const xml = buildRss(articles, title, source !== undefined);
 	return c.body(xml, 200, {
 		"Content-Type": "application/rss+xml; charset=utf-8",
 		"Cache-Control": "public, max-age=300",
@@ -34,12 +34,7 @@ function escapeXml(str: string): string {
 		.replace(/'/g, "&#39;");
 }
 
-function buildRss(
-	articles: Article[],
-	title: string,
-	origin: string,
-	includeSource: boolean,
-): string {
+function buildRss(articles: Article[], title: string, includeSource: boolean): string {
 	const items = articles
 		.map((article) => {
 			const date = new Date(article.published_at);
@@ -61,7 +56,7 @@ function buildRss(
 <rss version="2.0">
   <channel>
     <title>${escapeXml(title)}</title>
-    <link>${escapeXml(origin)}/</link>
+    <link>https://github.com/kadragon/rss-bridge-cf</link>
     <description>${includeSource ? escapeXml(title) : "Latest opinion articles from Korean newspapers"}</description>
     <language>ko</language>
     <ttl>60</ttl>
