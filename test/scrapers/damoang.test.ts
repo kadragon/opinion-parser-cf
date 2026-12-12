@@ -52,6 +52,13 @@ describe("Damoang News", () => {
 		expect(posts[0].title).toBe("News & more");
 	});
 
+	it("keeps publication metadata nested below the post title", () => {
+		const html = row
+			.replace("<time", "<ul><li>user</li><li><time")
+			.replace("</time>", "</time></li></ul>");
+		expect(parseDamoang(html, "html")).toEqual(parseDamoang(item, "rss"));
+	});
+
 	it("bounds the batch and never fetches post pages", async () => {
 		const list = Array.from({ length: 70 }, (_, i) => row.replace("123", String(i + 1))).join("");
 		const fetch = vi.fn().mockResolvedValue(new Response(list));

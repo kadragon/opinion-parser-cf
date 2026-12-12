@@ -27,7 +27,12 @@ function* listingRows(input: string, format: "html" | "rss") {
 		start = tag.index + tag[0].length;
 		if (tag[1]) {
 			const row = stack.pop();
-			if (row) yield row;
+			if (!row) continue;
+			if (stack.length && !/\/new\/\d+/.test(row)) {
+				stack[stack.length - 1] += row;
+			} else {
+				yield row;
+			}
 		} else {
 			stack.push("");
 		}
