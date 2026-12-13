@@ -3,3 +3,4 @@ dist/
 .wrangler/
 .dev.vars
 .playwright-mcp/
+/.agents/.maintenance-stamp
