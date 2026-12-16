@@ -1,6 +1,7 @@
-import { applyScrapeResults, insertArticles, storedDamoangContent } from "../db/repository";
+import { applyScrapeResults, insertArticles, storedSummaries } from "../db/repository";
 import { DamoangScraper } from "../scrapers/damoang";
 import { getAllScrapers } from "../scrapers/index";
+import { fillOpinionPreviews } from "../scrapers/opinion";
 
 export async function handleCron(db: D1Database): Promise<{
 	results: {
@@ -28,8 +29,9 @@ export async function handleCron(db: D1Database): Promise<{
 			if (scraper instanceof DamoangScraper) {
 				const { articles, fetchDetails } = await scraper.scrape();
 				if (fetchDetails) {
-					const stored = await storedDamoangContent(
+					const stored = await storedSummaries(
 						db,
+						scraper.name,
 						articles.map((item) => item.url),
 					);
 					await scraper.fetchContent(articles, stored);
@@ -38,6 +40,19 @@ export async function handleCron(db: D1Database): Promise<{
 				return { newspaper: scraper.name, inserted, removed: 0, restored: 0 };
 			}
 			const articles = await scraper.scrape();
+			const missing = articles.filter((article) => !article.summary);
+			if (missing.length) {
+				try {
+					const stored = await storedSummaries(
+						db,
+						scraper.name,
+						missing.map((item) => item.url),
+					);
+					await fillOpinionPreviews(missing, stored);
+				} catch (error) {
+					console.warn(`[CRON] Skipping previews for ${scraper.name}`, error);
+				}
+			}
 			const { inserted, removed, restored } = await applyScrapeResults(db, scraper.name, articles);
 			return { newspaper: scraper.name, inserted, removed, restored };
 		}),
