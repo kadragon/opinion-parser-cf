@@ -115,7 +115,8 @@ export class HaniScraper implements NewspaperScraper {
 			return null;
 		}
 
-		const summary = toPlainSummary(item.prologue) ?? toPlainSummary(item.subtitle);
+		const subtitle = item.subtitle ? cleanText(item.subtitle) : "";
+		const summary = subtitle || toPlainSummary(item.prologue);
 
 		const dateStr = item.createDate ?? item.published_at;
 		const publishedAt = dateStr ? parseDate(dateStr) : parseDate(new Date().toISOString());

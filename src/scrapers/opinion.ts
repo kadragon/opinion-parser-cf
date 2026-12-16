@@ -1,5 +1,5 @@
 import { feedSources } from "../feeds";
-import { decodeEntities, fetchWithRetry, stripHtmlTags } from "./base";
+import { cleanText, fetchWithRetry } from "./base";
 import type { ScrapedArticle } from "./types";
 
 const origins = new Map<string, string>([
@@ -16,7 +16,22 @@ const SUMMARY_MAX_CODEPOINTS = 200;
 
 export function toPlainSummary(raw: string | undefined): string | null {
 	if (typeof raw !== "string") return null;
-	const text = stripHtmlTags(decodeEntities(raw)).replace(/\s+/g, " ").trim();
+	let text = cleanText(
+		raw
+			.replaceAll("&middot;", "·")
+			.replaceAll("&hellip;", "…")
+			.replaceAll("&lsquo;", "‘")
+			.replaceAll("&rsquo;", "’")
+			.replaceAll("&ldquo;", "“")
+			.replaceAll("&rdquo;", "”"),
+	);
+	// Remove encoded HTML tags without dropping Korean titles such as <기생충>.
+	let previous: string;
+	do {
+		previous = text;
+		text = previous.replace(/<\/?[a-z][^<>]*>/gi, "");
+	} while (text !== previous);
+	text = text.replace(/\s+/g, " ").trim();
 	if (!text) return null;
 	return Array.from(text).slice(0, SUMMARY_MAX_CODEPOINTS).join("").trim();
 }

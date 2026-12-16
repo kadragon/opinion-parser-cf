@@ -53,22 +53,21 @@ describe("HaniScraper", () => {
 			expect(articles[1].title).toBe("사설 제목 2");
 		});
 
-		it("prefers the listing prologue as clean capped plain text and falls back to subtitle", () => {
+		it("keeps existing subtitles and fills missing ones with capped plain text", () => {
 			const articleList = [
 				{
 					id: 1,
 					title: "본문",
-					subtitle: "부제",
 					prologue: "<b>첫 줄</b>  &lt;i&gt;둘째&lt;/i&gt; &amp; 셋째",
 				},
 				{ id: 2, title: "길이", prologue: "😀".repeat(250) },
-				{ id: 3, title: "대체", prologue: "<br>", subtitle: "부제만" },
+				{ id: 3, title: "대체", prologue: "다른 내용", subtitle: "부제만".repeat(80) },
 			];
 			const html = `<script id="__NEXT_DATA__">${JSON.stringify({ articleList })}</script>`;
 			expect(scraper.parse(html).map((item) => item.summary)).toEqual([
 				"첫 줄 둘째 & 셋째",
 				"😀".repeat(200),
-				"부제만",
+				"부제만".repeat(80),
 			]);
 		});
 

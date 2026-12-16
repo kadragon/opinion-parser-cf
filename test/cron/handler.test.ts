@@ -77,7 +77,9 @@ describe("Hourly feed collection", () => {
 		const fetch = vi
 			.fn()
 			.mockResolvedValueOnce(
-				new Response('<meta name="description" content="첫 문장 &amp; 다음 문장">'),
+				new Response(
+					'<meta name="description" content="&ldquo;영화 &lt;기생충&gt;&rdquo; &amp; 다음 문장&hellip;">',
+				),
 			)
 			.mockRejectedValueOnce(new Error("timeout"))
 			.mockResolvedValueOnce(new Response("<meta content='짧은 글' property='og:description'>"));
@@ -100,7 +102,7 @@ describe("Hourly feed collection", () => {
 			null,
 			null,
 			null,
-			"첫 문장 & 다음 문장",
+			"“영화 <기생충>” & 다음 문장…",
 			null,
 			"짧은 글",
 			null,
