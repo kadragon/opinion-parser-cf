@@ -29,8 +29,9 @@ export async function insertArticles(db: D1Database, articles: ScrapedArticle[])
 	return results.reduce((sum, r) => sum + (r.meta.changes ?? 0), 0);
 }
 
-export async function storedDamoangContent(
+export async function storedSummaries(
 	db: D1Database,
+	newspaper: string,
 	urls: string[],
 ): Promise<Map<string, boolean>> {
 	const { results } = await db
@@ -39,7 +40,7 @@ export async function storedDamoangContent(
 			 WHERE newspaper = ?
 			 AND url IN (SELECT value FROM json_each(?))`,
 		)
-		.bind(feedSources.damoang, JSON.stringify(urls))
+		.bind(newspaper, JSON.stringify(urls))
 		.all<{ url: string; fetched: number }>();
 	return new Map(results.map((row) => [row.url, Boolean(row.fetched)]));
 }

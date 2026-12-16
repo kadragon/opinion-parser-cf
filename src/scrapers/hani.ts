@@ -1,10 +1,12 @@
 import { cleanText, fetchWithRetry, parseDate } from "./base";
+import { toPlainSummary } from "./opinion";
 import type { NewspaperScraper, ScrapedArticle } from "./types";
 
 interface NextDataArticle {
 	id?: number;
 	title?: string;
 	subtitle?: string;
+	prologue?: string;
 	published_at?: string;
 	createDate?: string;
 	thumbnail?: string;
@@ -113,7 +115,8 @@ export class HaniScraper implements NewspaperScraper {
 			return null;
 		}
 
-		const summary = item.subtitle ? cleanText(item.subtitle).trim() : null;
+		const subtitle = item.subtitle ? cleanText(item.subtitle) : "";
+		const summary = subtitle || toPlainSummary(item.prologue);
 
 		const dateStr = item.createDate ?? item.published_at;
 		const publishedAt = dateStr ? parseDate(dateStr) : parseDate(new Date().toISOString());
@@ -124,7 +127,7 @@ export class HaniScraper implements NewspaperScraper {
 			newspaper: this.name,
 			title,
 			url,
-			summary: summary || null,
+			summary,
 			published_at: publishedAt,
 			image_url: imageUrl,
 		};
