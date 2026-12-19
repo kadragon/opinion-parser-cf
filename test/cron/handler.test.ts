@@ -1,10 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleCron } from "../../src/cron/handler";
 import { applyScrapeResults, insertArticles, storedSummaries } from "../../src/db/repository";
 import { DamoangScraper } from "../../src/scrapers/damoang";
 import { getAllScrapers } from "../../src/scrapers/index";
+import { getPublicScrapers } from "../../src/scrapers/public";
 
 vi.mock("../../src/scrapers/index", () => ({ getAllScrapers: vi.fn() }));
+vi.mock("../../src/scrapers/public", () => ({ getPublicScrapers: vi.fn() }));
 vi.mock("../../src/db/repository", () => ({
 	applyScrapeResults: vi.fn().mockResolvedValue({ inserted: 2, removed: 0, restored: 0 }),
 	insertArticles: vi.fn().mockResolvedValue(1),
@@ -13,6 +15,10 @@ vi.mock("../../src/db/repository", () => ({
 
 describe("Hourly feed collection", () => {
 	const db = {} as D1Database;
+
+	beforeEach(() => {
+		vi.mocked(getPublicScrapers).mockReturnValue([]);
+	});
 
 	afterEach(() => {
 		vi.unstubAllGlobals();
@@ -133,5 +139,48 @@ describe("Hourly feed collection", () => {
 		expect(applyScrapeResults).not.toHaveBeenCalled();
 		expect(insertArticles).toHaveBeenCalledOnce();
 		expect(storedSummaries).not.toHaveBeenCalled();
+	});
+
+	it("stores public sources independently without removal checks or previews", async () => {
+		const article = (newspaper: string) => ({
+			newspaper,
+			title: "Report",
+			url: `https://example.org/${newspaper}`,
+			summary: null,
+			published_at: "2026-12-12T01:30:00+09:00",
+			image_url: null,
+		});
+		const nars = article("국회입법조사처 정책연구 용역");
+		const scourt = article("대법원 주요판결 일반행정");
+		vi.mocked(getAllScrapers).mockReturnValue([
+			{ name: "한겨레", scrape: vi.fn().mockRejectedValue(new Error("timeout")) },
+		]);
+		vi.mocked(getPublicScrapers).mockReturnValue([
+			{ name: nars.newspaper, scrape: async () => [nars] },
+			{
+				name: "헌법재판소 선고사건",
+				scrape: vi.fn().mockRejectedValue(new Error("blocked")),
+			},
+			{ name: scourt.newspaper, scrape: async () => [scourt] },
+		]);
+		vi.spyOn(DamoangScraper.prototype, "scrape").mockResolvedValue({
+			articles: [],
+			fetchDetails: false,
+		});
+		const fetch = vi.fn();
+		vi.stubGlobal("fetch", fetch);
+		const result = await handleCron(db);
+		expect(result.results.map((item) => item.error)).toEqual([
+			"timeout",
+			undefined,
+			undefined,
+			"blocked",
+			undefined,
+		]);
+		expect(insertArticles).toHaveBeenCalledWith(db, [nars]);
+		expect(insertArticles).toHaveBeenCalledWith(db, [scourt]);
+		expect(applyScrapeResults).not.toHaveBeenCalled();
+		expect(storedSummaries).not.toHaveBeenCalled();
+		expect(fetch).not.toHaveBeenCalled();
 	});
 });
