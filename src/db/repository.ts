@@ -1,4 +1,4 @@
-import { feedSources } from "../feeds";
+import { feedSources, newspaperSources } from "../feeds";
 import { toKstIso } from "../scrapers/base";
 import type { ScrapedArticle } from "../scrapers/types";
 import type { Article } from "../types";
@@ -65,9 +65,11 @@ export async function getAllArticlesForFeed(
 						.bind(feedSources[source], limit)
 				: db
 						.prepare(
-							"SELECT * FROM articles WHERE removed_at IS NULL AND newspaper <> ? ORDER BY published_at DESC LIMIT ?",
+							`SELECT * FROM articles WHERE removed_at IS NULL
+							 AND newspaper IN (SELECT value FROM json_each(?))
+							 ORDER BY published_at DESC LIMIT ?`,
 						)
-						.bind(feedSources.damoang, limit);
+						.bind(JSON.stringify(Object.values(newspaperSources)), limit);
 	return (await query.all<Article>()).results;
 }
 

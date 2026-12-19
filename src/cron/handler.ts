@@ -2,6 +2,7 @@ import { applyScrapeResults, insertArticles, storedSummaries } from "../db/repos
 import { DamoangScraper } from "../scrapers/damoang";
 import { getAllScrapers } from "../scrapers/index";
 import { fillOpinionPreviews } from "../scrapers/opinion";
+import { getPublicScrapers } from "../scrapers/public";
 
 export async function handleCron(db: D1Database): Promise<{
 	results: {
@@ -14,7 +15,8 @@ export async function handleCron(db: D1Database): Promise<{
 	totalInserted: number;
 }> {
 	const damoang = new DamoangScraper();
-	const scrapers = [...getAllScrapers(), damoang];
+	const publicScrapers = getPublicScrapers();
+	const scrapers = [...getAllScrapers(), damoang, ...publicScrapers];
 	const results: {
 		newspaper: string;
 		inserted: number;
@@ -40,6 +42,10 @@ export async function handleCron(db: D1Database): Promise<{
 				return { newspaper: scraper.name, inserted, removed: 0, restored: 0 };
 			}
 			const articles = await scraper.scrape();
+			if (publicScrapers.includes(scraper)) {
+				const inserted = await insertArticles(db, articles);
+				return { newspaper: scraper.name, inserted, removed: 0, restored: 0 };
+			}
 			const missing = articles.filter((article) => !article.summary);
 			if (missing.length) {
 				try {

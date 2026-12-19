@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getAllArticlesForFeed } from "../../src/db/repository";
-import { feedSources } from "../../src/feeds";
+import { feedSources, newspaperSources } from "../../src/feeds";
 import worker from "../../src/index";
 import { getAllScrapers } from "../../src/scrapers";
+import { getPublicScrapers } from "../../src/scrapers/public";
 import type { Article } from "../../src/types";
 
 vi.mock("../../src/db/repository", () => ({ getAllArticlesForFeed: vi.fn() }));
@@ -64,9 +65,14 @@ describe("RSS subscriptions", () => {
 	});
 
 	it("keeps the legacy feed and covers all newspaper scrapers", async () => {
-		const { damoang, ...papers } = feedSources;
-		expect(Object.values(papers).sort()).toEqual(
+		const { nars, ccourt, scourt } = feedSources;
+		expect(Object.values(newspaperSources).sort()).toEqual(
 			getAllScrapers()
+				.map((s) => s.name)
+				.sort(),
+		);
+		expect([nars, ccourt, scourt].sort()).toEqual(
+			getPublicScrapers()
 				.map((s) => s.name)
 				.sort(),
 		);
